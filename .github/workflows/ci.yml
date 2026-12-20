@@ -79,3 +79,25 @@ jobs:
           cache-from: type=gha
           build-args: APP_VERSION=${{ github.ref_type == 'tag' && steps.meta.outputs.version || github.sha }}
           tags: ${{ steps.meta.outputs.tags }}
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Smoke test
+        run: |
+          image=ghcr.io/yenches/pipeline-lab:sha-${GITHUB_SHA:0:7}
+          docker pull "$image"
+          docker run -d -p 8000:8000 "$image"
+          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://localhost:8000/health
+          version=$GITHUB_SHA
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=${GITHUB_REF_NAME#v}
+          fi
+          curl -fsS http://localhost:8000 | grep -F "\"version\":\"$version\""
