@@ -1,5 +1,4 @@
 % !TeX program = xelatex
-% Сборка: xelatex DZ1.tex (дважды). 
 \documentclass[14pt]{extarticle}
 \usepackage[a4paper,left=3cm,right=1.5cm,top=2cm,bottom=2.5cm]{geometry}
 \usepackage{fontspec}
@@ -21,118 +20,60 @@
 \noindent Яненко В.~Д.\par
 \smallskip\hrule
 \section*{Занятие 1. Первый коммит и запуск тестов}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=9.4cm,keepaspectratio]{lesson1/step00.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=9.4cm,keepaspectratio]{lesson1/step02.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=11cm,keepaspectratio]{lesson1/step00.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=7cm,keepaspectratio]{lesson1/step02.png}}
 \newpage
 \section*{Проверка образа через Trivy}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{lesson1/step04-fail.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=5cm,keepaspectratio]{lesson1/step04-trivy.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{lesson1/step04-ok.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=7cm,keepaspectratio]{lesson1/step04-fail.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=5cm,keepaspectratio]{lesson1/step04-trivy.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=7cm,keepaspectratio]{lesson1/step04-ok.png}}
 \newpage
 \section*{Публикация в GHCR и деплой через Artifactory}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=11.5cm,keepaspectratio]{lesson1/step05.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson1/step07.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=11.5cm,keepaspectratio]{lesson1/step05.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson1/step07.png}}
 \newpage
 \section*{Занятие 2. Задание 1. Кэш pip и Docker}
-\begingroup\linespread{1.0}\fontsize{9.5}{10.6}\selectfont\begin{verbatim}
-          cache: pip
-          cache-dependency-path: app/requirements-dev.txt
-
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Build image
-        uses: docker/build-push-action@v6
-        with:
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-\end{verbatim}\endgroup
-Публикация через build-push-action использует тот же кэш. За счёт готовых слоёв время сборки сократилось с 54 до 47 с.
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=7.7cm,keepaspectratio]{lesson2/task01-cache/before.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=7.7cm,keepaspectratio]{lesson2/task01-cache/after.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task01-cache/cache.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=7cm,keepaspectratio]{lesson2/task01-cache/before.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=7cm,keepaspectratio]{lesson2/task01-cache/after.png}}
+Docker взял готовые слои из кэша, поэтому сборка заняла 47 с вместо 54 с. С \texttt{push: true} отдельный шаг для публикации не нужен.
 \newpage
 \section*{2. Версия из Git-тега}
-\begingroup\linespread{1.0}\fontsize{9.5}{10.6}\selectfont\begin{verbatim}
-      - name: Image tags
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/yenches/pipeline-lab
-          flavor: latest=false
-          tags: |
-            type=sha
-            type=semver,pattern={{version}}
-            type=raw,value=latest,enable={{is_default_branch}}
-\end{verbatim}\endgroup
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=11.2cm,keepaspectratio]{lesson2/task02-tag-version/tags.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task02-tag-version/result.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task02-tag-version/metadata.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=11.2cm,keepaspectratio]{lesson2/task02-tag-version/tags.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task02-tag-version/result.png}}
 \newpage
 \section*{3. Проверка HIGH и CRITICAL}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task03-trivyignore/result.png}}
-У большинства находок нет исправленной версии пакета. После фильтрации из 51 находки не осталось ни одной, поэтому исключения не понадобились.
-\begingroup\linespread{1.0}\fontsize{9.5}{10.6}\selectfont\begin{verbatim}
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-
-# После ignore-unfixed находок HIGH и CRITICAL нет. Исключения не нужны.
-\end{verbatim}\endgroup
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task03-trivyignore/result.png}}
+Trivy нашёл 51 уязвимость без доступного исправления. После фильтрации список пуст, исключения не нужны.
 \section*{4. Исправление пайплайна}
-Неверный отступ у шага \texttt{ruff check app} исправлен.\par
-Имя образа в верхнем регистре заменено на \texttt{pipeline-lab}.\par
-Перед публикацией добавлен вход через \texttt{docker/login-action@v3}.
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task04-broken-pipeline/result.png}}
+Лишний отступ у \texttt{ruff check app} → тот же отступ, что у pytest.\par
+Заглавные буквы в \texttt{DEMO-APP} → \texttt{pipeline-lab}.\par
+Ошибка авторизации → вход в GHCR перед push.
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=10cm,keepaspectratio]{lesson2/task04-broken-pipeline/result.png}}
 \newpage
 \section*{5. Smoke-тест}
-\begingroup\linespread{1.0}\fontsize{9.5}{10.6}\selectfont\begin{verbatim}
-  smoke:
-    needs: docker
-    runs-on: ubuntu-latest
-    steps:
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Smoke test
-        run: |
-          image=ghcr.io/yenches/pipeline-lab:sha-${GITHUB_SHA:0:7}
-          docker pull "$image"
-          docker run -d -p 8000:8000 "$image"
-          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://localhost:8000/health
-          version=$GITHUB_SHA
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            version=${GITHUB_REF_NAME#v}
-          fi
-          curl -fsS http://localhost:8000 | grep -F "\"version\":\"$version\""
-\end{verbatim}\endgroup
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=5.9cm,keepaspectratio]{lesson2/task05-smoke-test/fail.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=5.9cm,keepaspectratio]{lesson2/task05-smoke-test/result.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=3.3cm,keepaspectratio]{lesson2/task05-smoke-test/health.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson2/task05-smoke-test/smoke.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=5.3cm,keepaspectratio]{lesson2/task05-smoke-test/fail.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=5.3cm,keepaspectratio]{lesson2/task05-smoke-test/result.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=3cm,keepaspectratio]{lesson2/task05-smoke-test/health.png}}
 \newpage
 \section*{6. Перенос образа из staging в release}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task06-promotion/result.png}}
-\begingroup\linespread{1.0}\fontsize{9.5}{10.6}\selectfont\begin{verbatim}
-services:
-  app:
-    image: localhost:8081/docker-release-local/pipeline-lab:0.1.0
-    container_name: demo-app
-    ports:
-      - "8080:8000"
-    restart: unless-stopped
-\end{verbatim}\endgroup
-В release копируется тот же образ, который прошёл проверку в staging. При прямой публикации этот этап можно пропустить.
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task06-promotion/result.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{lesson2/task06-promotion/compose.png}}
+В release попадает тот же образ, который проверили в staging.
 \section*{7. Откат}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=9cm,keepaspectratio]{lesson2/task07-rollback/result.png}}
-Выпуск занял 2 мин 20 с, откат~--- 4,843 с. При сборке на сервере пришлось бы заново собирать старую версию. Тег latest меняется при публикации, а по хэшу можно выбрать нужный образ.
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{lesson2/task07-rollback/result.png}}
+Выпуск занял 2 мин 20 с, откат~--- 4,843 с. Без реестра пришлось бы пересобирать старую версию. Тег latest меняется, а по хэшу можно вернуть нужную сборку.
 \newpage
 \section*{8. Полный цикл}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=3cm,keepaspectratio]{lesson2/task08-full-cycle/workflow.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=3cm,keepaspectratio]{lesson2/task08-full-cycle/ignore.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/main.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/tag.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=3cm,keepaspectratio]{lesson2/task08-full-cycle/workflow.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=3cm,keepaspectratio]{lesson2/task08-full-cycle/ignore.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/main.png}}
+\par\medskip\centerline{\includegraphics[trim=0 293bp 0 165bp,clip,width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/tag.png}}
 \newpage
 \section*{Деплой из release и откат}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/deploy.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{lesson2/task08-full-cycle/update.png}}
-\par\smallskip\centerline{\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{lesson2/task08-full-cycle/rollback.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{lesson2/task08-full-cycle/deploy.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{lesson2/task08-full-cycle/update.png}}
+\par\medskip\centerline{\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{lesson2/task08-full-cycle/rollback.png}}
 \end{document}
