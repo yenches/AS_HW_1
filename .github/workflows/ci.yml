@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -34,12 +35,23 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/yenches/pipeline-lab
+          flavor: latest=false
+          tags: |
+            type=sha
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
       - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: app
           load: true
-          build-args: APP_VERSION=${{ github.sha }}
+          build-args: APP_VERSION=${{ github.ref_type == 'tag' && steps.meta.outputs.version || github.sha }}
           tags: ghcr.io/yenches/pipeline-lab:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -64,7 +76,5 @@ jobs:
           context: app
           push: true
           cache-from: type=gha
-          build-args: APP_VERSION=${{ github.sha }}
-          tags: |
-            ghcr.io/yenches/pipeline-lab:${{ github.sha }}
-            ghcr.io/yenches/pipeline-lab:latest
+          build-args: APP_VERSION=${{ github.ref_type == 'tag' && steps.meta.outputs.version || github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
