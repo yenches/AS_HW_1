@@ -95,7 +95,7 @@ jobs:
           image=ghcr.io/yenches/pipeline-lab:sha-${GITHUB_SHA:0:7}
           docker pull "$image"
           docker run -d -p 8000:8000 "$image"
-          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://localhost:8000/health
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://localhost:8000/health
           version=$GITHUB_SHA
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             version=${GITHUB_REF_NAME#v}
